@@ -54,6 +54,7 @@ namespace UnityEngine.Rendering
                 CoreUtils.Destroy(component.Value);
 
             components.Clear();
+            m_Contributions.Clear();
 
             parameters = null;
         }
@@ -104,6 +105,16 @@ namespace UnityEngine.Rendering
             components.TryGetValue(type, out var comp);
             return comp;
         }
+
+        // Volumes blended into this stack by the last Update, in blend order, with their interpolation factor.
+        // Only filled when VolumeManager.recordVolumeContributions is enabled.
+        readonly List<(Volume volume, float weight)> m_Contributions = new();
+
+        internal IReadOnlyList<(Volume volume, float weight)> contributions => m_Contributions;
+
+        internal void AddContribution(Volume volume, float weight) => m_Contributions.Add((volume, weight));
+
+        internal void ClearContributions() => m_Contributions.Clear();
 
         /// <summary>
         /// Cleans up the content of this stack. Once a <c>VolumeStack</c> is disposed, it shouldn't

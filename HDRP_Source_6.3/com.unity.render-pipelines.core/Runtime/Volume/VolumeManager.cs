@@ -627,12 +627,8 @@ namespace UnityEngine.Rendering
             m_VolumeCollection.ChangeLayer(volume, prevLayer, newLayer);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal bool renderingDebuggerAttached { get; set; }
-        internal event Action<VolumeStack, Camera> beginVolumeStackUpdate;
-        internal event Action<VolumeStack, Camera> endVolumeStackUpdate;
-        internal event Action<VolumeStack, Volume, float> overrideVolumeStackData;
-#endif
+        // Enabled by the Rendering Debugger to inspect which volumes were blended into a stack
+        internal bool recordVolumeContributions { get; set; }
 
         // Go through all listed components and lerp overridden values in the global state
         void OverrideData(VolumeStack stack, Volume volume, float interpFactor)
@@ -652,11 +648,8 @@ namespace UnityEngine.Rendering
                 }
             }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (renderingDebuggerAttached)
-                overrideVolumeStackData?.Invoke(stack, volume, interpFactor);
-#endif
-
+            if (recordVolumeContributions)
+                stack.AddContribution(volume, interpFactor);
         }
 
         // Faster version of OverrideData to force replace values in the global state.
@@ -665,6 +658,9 @@ namespace UnityEngine.Rendering
         internal void ReplaceData(VolumeStack stack)
         {
             using var profilerScope = k_ProfilerMarkerReplaceData.Auto();
+
+            // Rebuilt every frame as volumes are re-applied; never holds stale/destroyed Volume references.
+            stack.ClearContributions();
 
             var stackParams = stack.parameters;
             bool resetAllParameters = stack.requiresResetForAllProperties;
@@ -788,14 +784,11 @@ namespace UnityEngine.Rendering
             // Sort the cached volume list(s) for the given layer mask if needed and return it
             var volumes = GrabVolumes(layerMask);
 
+#if UNITY_EDITOR
             Camera camera = null;
             // Behavior should be fine even if camera is null
             if (!onlyGlobal)
                 trigger.TryGetComponent<Camera>(out camera);
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (renderingDebuggerAttached)
-                beginVolumeStackUpdate?.Invoke(stack, camera);
 #endif
 
             // Traverse all volumes
@@ -865,11 +858,6 @@ namespace UnityEngine.Rendering
                 // No need to clamp01 the interpolation factor or weight as both are always in [0;1[ range
                 OverrideData(stack, volume, interpFactor * Mathf.Clamp01(volume.weight));
             }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (renderingDebuggerAttached)
-                endVolumeStackUpdate?.Invoke(stack, camera);
-#endif
         }
 
         /// <summary>
