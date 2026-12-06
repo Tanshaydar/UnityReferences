@@ -48,7 +48,7 @@ namespace UnityEngine.Rendering.HighDefinition
         [DllImport(kFSR3DeckNativePluginName, CallingConvention = CallingConvention.Cdecl)]
         static extern IntPtr FSR3_NativeSSAO_GetWaitCallback();
 
-        static int s_NativeSSAOEnvState = -1;
+        static int s_NativeSSAOArgState = -1;
         static bool s_NativeSSAOProbeAttempted;
         static IntPtr s_NativeSSAOCallback = IntPtr.Zero;
         static IntPtr s_NativeSSAOWaitCallback = IntPtr.Zero;
@@ -203,18 +203,36 @@ namespace UnityEngine.Rendering.HighDefinition
             if (!NativeSSAORuntimeSupported())
                 return false;
 
-            if (s_NativeSSAOEnvState < 0)
+            if (s_NativeSSAOArgState < 0)
+                s_NativeSSAOArgState = NativeSSAODisabledByCommandLine() ? 0 : 1;
+
+            return s_NativeSSAOArgState == 1;
+        }
+
+        // Native SSAO is on by default. "-tfNativeSSAO off" (or 0, false, no) on the Player
+        // command line selects stock HDRP GTAO instead.
+        static bool NativeSSAODisabledByCommandLine()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string value = null;
+            bool seen = false;
+            for (int i = 1; i < args.Length; i++)
             {
-                string value = Environment.GetEnvironmentVariable("TS_FSR3_NATIVE_SSAO")?.Trim();
-                s_NativeSSAOEnvState =
-                    string.Equals(value, "0", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(value, "no", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(value, "off", StringComparison.OrdinalIgnoreCase)
-                        ? 0 : 1;
+                if (!string.Equals(args[i], "-tfNativeSSAO", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (seen || i + 1 >= args.Length || args[i + 1].StartsWith("-", StringComparison.Ordinal))
+                {
+                    Debug.LogWarning("[FSR3DeckNativeSSAO] -tfNativeSSAO must appear once with a value; keeping native SSAO on.");
+                    return false;
+                }
+                seen = true;
+                value = args[i + 1].Trim();
             }
 
-            return s_NativeSSAOEnvState == 1;
+            return string.Equals(value, "0", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(value, "no", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(value, "off", StringComparison.OrdinalIgnoreCase);
         }
 
         static bool NativeSSAORuntimeSupported()
