@@ -1413,5 +1413,82 @@ namespace UnityEngine.Rendering.Tests
             instances.Dispose();
             rendererIDs.Dispose();
         }
+
+        [Test, ConditionalIgnore("IgnoreGfxAPI", "Graphics API Not Supported.")]
+        public void TestRendererReparentedUnderInactiveParentIsRemovedAndRestored()
+        {
+            var dispatcher = new ObjectDispatcher();
+            dispatcher.EnableTypeTracking<MeshRenderer>(ObjectDispatcher.TypeTrackingFlags.SceneObjects);
+            dispatcher.ClearTypeChanges<MeshRenderer>();
+
+            var gpuDrivenProcessor = new GPUDrivenProcessor();
+
+            using (var context = new RenderersBatchersContext(RenderersBatchersContextDesc.NewDefault(), gpuDrivenProcessor, m_Resources))
+            using (var batcher = new GPUResidentBatcher(context, InstanceCullingBatcherDesc.NewDefault(), gpuDrivenProcessor))
+            {
+                // Mirrors how the GPUResidentDrawer applies the MeshRenderer changes reported by its ObjectDispatcher.
+                void ProcessDispatchedRendererChanges()
+                {
+                    var rendererChanges = dispatcher.GetTypeChangesAndClear<MeshRenderer>(Allocator.TempJob, noScriptingArray: true);
+                    var changedInstances = new NativeArray<InstanceHandle>(rendererChanges.changedID.Length, Allocator.TempJob);
+
+                    context.ScheduleQueryRendererGroupInstancesJob(rendererChanges.changedID, changedInstances).Complete();
+                    batcher.DestroyDrawInstances(changedInstances);
+                    batcher.UpdateRenderers(rendererChanges.changedID);
+                    batcher.FreeRendererGroupInstances(rendererChanges.destroyedID);
+
+                    changedInstances.Dispose();
+                    rendererChanges.Dispose();
+                }
+
+                var simpleDotsMat = new Material(Shader.Find("Unlit/SimpleDots"));
+                var activeParent = new GameObject("ActiveParent");
+                var inactiveParent = new GameObject("InactiveParent");
+                inactiveParent.SetActive(false);
+
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var renderer = cube.GetComponent<MeshRenderer>();
+                renderer.material = simpleDotsMat;
+                cube.transform.SetParent(activeParent.transform);
+
+                var rendererIDs = new NativeArray<EntityId>(1, Allocator.TempJob);
+                rendererIDs[0] = renderer.GetEntityId();
+                var instances = new NativeArray<InstanceHandle>(1, Allocator.TempJob);
+                instances[0] = InstanceHandle.Invalid;
+
+                ProcessDispatchedRendererChanges();
+                context.ScheduleQueryRendererGroupInstancesJob(rendererIDs, instances).Complete();
+                Assert.IsTrue(instances[0].valid, "Renderer under an active parent should be registered in GRD.");
+
+                cube.transform.SetParent(inactiveParent.transform);
+                Assert.IsTrue(cube.activeSelf);
+                Assert.IsFalse(cube.activeInHierarchy);
+                instances[0] = InstanceHandle.Invalid;
+
+                ProcessDispatchedRendererChanges();
+                context.ScheduleQueryRendererGroupInstancesJob(rendererIDs, instances).Complete();
+                Assert.IsFalse(instances[0].valid, "Renderer reparented under an inactive parent should be removed from GRD.");
+
+                cube.transform.SetParent(activeParent.transform);
+                instances[0] = InstanceHandle.Invalid;
+
+                ProcessDispatchedRendererChanges();
+                context.ScheduleQueryRendererGroupInstancesJob(rendererIDs, instances).Complete();
+
+                Assert.IsTrue(instances[0].valid, "Renderer reparented back under an active parent should be registered again.");
+
+                batcher.DestroyDrawInstances(instances);
+
+                instances.Dispose();
+                rendererIDs.Dispose();
+                GameObject.DestroyImmediate(cube);
+                GameObject.DestroyImmediate(activeParent);
+                GameObject.DestroyImmediate(inactiveParent);
+                Object.DestroyImmediate(simpleDotsMat);
+            }
+
+            gpuDrivenProcessor.Dispose();
+            dispatcher.Dispose();
+        }
     }
 }

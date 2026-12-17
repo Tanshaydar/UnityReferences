@@ -339,7 +339,7 @@ typedef struct UnityRenderingExtTextureUpdateParamsV1
     UnityRenderingExtTextureFormat format;          // format of the texture to be updated
     unsigned int width;                             // width of the texture
     unsigned int height;                            // height of the texture
-    unsigned int bpp;                               // texture bytes per pixel.
+    unsigned int bpp;                               // texture bytes per pixel, or bytes per block for compressed formats.
 } UnityRenderingExtTextureUpdateParamsV1;
 
 // Deprecated. Use UnityRenderingExtTextureUpdateParamsV2 and CommandBuffer.IssuePluginCustomTextureUpdateV2 instead.
@@ -356,7 +356,7 @@ typedef struct UnityRenderingExtTextureUpdateParamsV2
     UnityRenderingExtTextureFormat format;          // format of the texture to be updated
     unsigned int width;                             // width of the texture
     unsigned int height;                            // height of the texture
-    unsigned int bpp;                               // texture bytes per pixel.
+    unsigned int bpp;                               // texture bytes per pixel, or bytes per block for compressed formats.
 } UnityRenderingExtTextureUpdateParamsV2;
 
 

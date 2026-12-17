@@ -366,6 +366,10 @@ void SampleEmissiveTriangleRadiance(
     uint validSampleCount = 0;
     for(uint sampleIdx = 0; sampleIdx < sampleCount; ++sampleIdx)
     {
+        const float triangleSelectionRand = rng.GetSample(0).x;
+        const float2 pointRand = rng.GetSample(1);
+        rng.NextSample();
+
         RadianceSample sample_ = EstimateIncomingRadianceFromEmissiveTriangles(
             dispatchThreadIndex,
             groupThreadIndex,
@@ -377,16 +381,14 @@ void SampleEmissiveTriangleRadiance(
             patchGeo.position,
             patchGeo.normal,
             GetAdditionalRayOffset(volumeVoxelMinSize, rayTracingNormalBias),
-            rng.GetSample(0).x,
-            rng.GetSample(1));
+            triangleSelectionRand,
+            pointRand);
 
         if (!sample_.IsValid())
             continue;
 
         validSampleCount++;
         ProjectAndAccumulate(radianceAccumulator, sample_.radianceOverDensity, sample_.direction);
-
-        rng.NextSample();
     }
 
     if (validSampleCount != 0)
@@ -426,6 +428,8 @@ void SampleEnvironmentAndDirectionalBounceAndMultiBounceRadiance(
     for(uint sampleIdx = 0; sampleIdx < sampleCount; ++sampleIdx)
     {
         ray.direction = UniformHemisphereSample(rng.GetSample(0), patchGeo.normal);
+        rng.NextSample();
+
         const float3 radiance = IncomingEnvironmentAndDirectionalBounceAndMultiBounceAndEmissionRadiance(
             dispatchThreadIndex,
             groupThreadIndex,
@@ -454,8 +458,6 @@ void SampleEnvironmentAndDirectionalBounceAndMultiBounceRadiance(
 
         validSampleCount++;
         ProjectAndAccumulate(radianceAccumulator, radiance, ray.direction);
-
-        rng.NextSample();
     }
 
     if (validSampleCount != 0)

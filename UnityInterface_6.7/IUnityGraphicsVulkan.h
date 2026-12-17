@@ -49,6 +49,11 @@ typedef enum UnityVulkanResourceAccessMode
 
     // Recreates the backing resource (VkBuffer/VkImage) but keeps the previous one alive if it's in use
     kUnityVulkanResourceAccess_Recreate,
+
+    // Marks the resource as used for the current frame, without barriers or layout transitions. Records the barriers Unity
+    // has already queued (e.g. for a pending upload), so the texture is ready to sample.
+    // Only supported for textures that are not written by the GPU, which stay in VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+    kUnityVulkanResourceAccess_MarkOnly,
 }UnityVulkanResourceAccessMode;
 
 typedef struct UnityVulkanImage
@@ -199,8 +204,8 @@ UNITY_DECLARE_INTERFACE(IUnityGraphicsVulkanV2)
 
     // Resource access
     //
-    // Using the following resource query APIs will mark the resources as used for the current frame.
-    // Pipeline barriers will be inserted when needed.
+    // Using the following resource query APIs will mark the resources as used for the current frame (except ObserveOnly).
+    // Pipeline barriers will be inserted when needed (except ObserveOnly and MarkOnly).
     //
     // Resource access APIs may record commands, so the current UnityVulkanRecordingState is invalidated
     // Must not be called from event callbacks configured for queue access (UnityVulkanGraphicsQueueAccess_Allow)
@@ -298,8 +303,8 @@ UNITY_DECLARE_INTERFACE(IUnityGraphicsVulkan)
     bool(UNITY_INTERFACE_API * CommandRecordingState)(UnityVulkanRecordingState * outCommandRecordingState, UnityVulkanGraphicsQueueAccess queueAccess);
     // Resource access
     //
-    // Using the following resource query APIs will mark the resources as used for the current frame.
-    // Pipeline barriers will be inserted when needed.
+    // Using the following resource query APIs will mark the resources as used for the current frame (except ObserveOnly).
+    // Pipeline barriers will be inserted when needed (except ObserveOnly and MarkOnly).
     //
     // Resource access APIs may record commands, so the current UnityVulkanRecordingState is invalidated
     // Must not be called from event callbacks configured for queue access (UnityVulkanGraphicsQueueAccess_Allow)

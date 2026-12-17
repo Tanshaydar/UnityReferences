@@ -13,4 +13,6 @@ If the average frame time is different from the target frame time, HDRP changes 
 | **Scale Down Step Count**     | The number of downscale steps between the maximum screen percentage to the minimum screen percentage. For example, a value of 5 means that each step downscales 20% of the difference between the maximum and minimum screen resolutions. <br/><br/>You can set the minimum and maximum screen percentage in the [HDRP Asset](HDRP-Asset.md). |
 | **Enable Debug View**         | Enables the debug view of dynamic resolution.                |
 
+If you use a framework upscaler that supports a range of resolutions, HDRP replaces the minimum and maximum screen percentages with the range of the upscaler. If the upscaler renders at a fixed resolution, HDRP renders at that resolution and ignores the resolution changes of the HD Dynamic Resolution component. For more information, refer to [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md#control-the-render-resolution).
+
 **Note**: The debug view is only available in builds with **Managed Code Variant** set to **Debug**, **Checked**, or **Instrumented** in [**Player Settings**](https://docs.unity3d.com/Manual/class-PlayerSettings.html).

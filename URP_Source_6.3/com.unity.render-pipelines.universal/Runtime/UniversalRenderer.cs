@@ -2029,7 +2029,7 @@ namespace UnityEngine.Rendering.Universal
 
             bool requiresBlitForOffscreenCamera = applyPostProcessing || requiresOpaqueTexture || requiresExplicitMsaaResolve || !cameraData.isDefaultViewport;
             if (isOffscreenRender)
-                return requiresBlitForOffscreenCamera;
+                return requiresBlitForOffscreenCamera || isScaledRender;
 
             return requiresBlitForOffscreenCamera || isScaledRender || isScalableBufferManagerUsed || cameraData.isHdrEnabled ||
                 !isCompatibleBackbufferTextureDimension || isCapturing || cameraData.requireSrgbConversion;

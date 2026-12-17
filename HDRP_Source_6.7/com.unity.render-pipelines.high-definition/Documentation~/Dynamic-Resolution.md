@@ -11,17 +11,17 @@ Hardware dynamic resolution is supported on the following platforms:
 
 When you enable dynamic resolution, HDRP allocates render targets to accommodate the maximum resolution possible. HDRP rescales the viewport so it can render at varying resolutions. At the end of each frame, HDRP upscales the result of the scaled rendering to match the back buffer resolution.
 
-HDRP always uses a software method to upscale the result. The method HDRP uses is defined in the **Upscale Filter**. You can select which upscaling method HDRP uses to do this. For more information, see [Choosing an upscale filter](#Choosing_Upscale_Filter).
+HDRP always uses a software method to upscale the result. The method HDRP uses is defined in the **Default Upscale Filter**. You can select which upscaling method HDRP uses to do this. For more information, refer to [Choose an upscale filter](#Choosing_Upscale_Filter).
 
 ![Dynamic resolution sample.](Images/DynamicResolution1.png)
 
 ## Using dynamic resolution
 
-To use dynamic resolution in your Project, you must enable dynamic resolution in your [HDRP Asset](HDRP-Asset.md) and then enable it for each [Camera](hdrp-camera-component-reference.md) you want to use it with. To do this:
+To use dynamic resolution in your project, you must enable dynamic resolution in your [HDRP Asset](HDRP-Asset.md) and then enable it for each [Camera](hdrp-camera-component-reference.md) you want to use it with. To do this:
 
-1. In the Inspector for your HDRP Asset, go to **Rendering** > **Dynamic Resolution** and enable the **Enable** checkbox. For information on how to customize the rest of the HDRP Asset’s global dynamic resolution properties, see the dynamic resolution section of the [HDRP Asset documentation](HDRP-Asset.md#DynamicResolution).
+1. In the Inspector for your HDRP Asset, go to **Rendering** > **Dynamic resolution** and enable the **Enable** checkbox. For information on how to customize the rest of the HDRP Asset’s global dynamic resolution properties, refer to the dynamic resolution section of the [HDRP Asset documentation](HDRP-Asset.md#DynamicResolution).
 
-2. For each [Camera](hdrp-camera-component-reference.md) you want to perform dynamic resolution, go to the **Rendering** section of the Camera's Inspector and enable the **Allow Dynamic Resolution** checkbox.
+2. For each [Camera](hdrp-camera-component-reference.md) you want to perform dynamic resolution, go to the **Rendering** section of the Camera's Inspector and enable **HDRP Dynamic Resolution**.
 
 3. Add a **HD Dynamic Resolution** component to any GameObject in your scene. Adding this component once in the scene is sufficient, as it globally manages dynamic resolution settings.
 
@@ -92,9 +92,11 @@ public class DynamicRes : MonoBehaviour
 
 ## Choose an upscale filter
 
-You can select which software method HDRP uses to perform upscaling in the [HDRP Asset](HDRP-Asset.md#DynamicResolution). To do this, navigate to **Rendering > Dynamic Resolution**, select **Enable** and open the **Upscale Filter** drop down.
+You can select which software method HDRP uses to perform upscaling in the [HDRP Asset](HDRP-Asset.md#DynamicResolution). To do this, go to **Rendering** > **Dynamic resolution**, enable **Enable**, then open the **Default Upscale Filter** dropdown.
 
-HDRP supports NVIDIA Deep Learning Super Sampling (DLSS) for GPUs that support it. For more information, see [DLSS in HDRP](deep-learning-super-sampling-in-hdrp.md).
+HDRP supports NVIDIA Deep Learning Super Sampling (DLSS) for GPUs that support it. For more information, refer to [DLSS in HDRP](deep-learning-super-sampling-in-hdrp.md).
+
+To use upscalers built on the upscaler framework, for example upscalers from vendor packages, refer to [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md).
 
 Each upscale filter gives a different effect. If your project uses Temporal Anti-Aliasing (TAA), select the **Temporal Anti-Aliasing (TAA) Upscale** method first, and then experiment with the other options to see what best fits your project. If your project is not suited for TAA, then select the **FidelityFX Super Resolution 1.0** method first.
 
@@ -157,3 +159,4 @@ The intensity of the sharpening filter used by FSR can be controlled using the *
 ## Additional resources
 
 - [Introduction to changing resolution scale](https://docs.unity3d.com/6000.0/Documentation/Manual/resolution-scale-introduction.html)
+- [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md)

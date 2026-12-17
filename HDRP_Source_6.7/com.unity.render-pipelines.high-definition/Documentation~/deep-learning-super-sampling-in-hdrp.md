@@ -2,6 +2,8 @@
 
 [NVIDIA Deep Learning Super Sampling (DLSS)](https://www.nvidia.com/en-us/geforce/technologies/dlss/) is a rendering technology that uses artificial intelligence to increase graphics performance. The High Definition Render Pipeline (HDRP) natively supports DLSS 4.5 Super Resolution.
 
+This page describes the built-in DLSS in HDRP, which HDRP uses instead of the upscaler framework version of DLSS. To use other upscalers built on the upscaler framework, refer to [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md).
+
 ## Requirements and compatibility
 
 This section includes HDRP-specific requirements and compatibility information for DLSS.
@@ -122,4 +124,5 @@ Out = SAMPLE_TEXTURE2D_BIAS(TextureInput, SamplerInput, UV, MipBias);
 ## Additional resources
 
 - [Introduction to changing resolution scale](https://docs.unity3d.com/6000.0/Documentation/Manual/resolution-scale-introduction.html)
+- [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md)
 

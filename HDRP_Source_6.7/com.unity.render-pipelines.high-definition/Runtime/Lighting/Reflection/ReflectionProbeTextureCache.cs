@@ -678,8 +678,10 @@ namespace UnityEngine.Rendering.HighDefinition
             if (Math.Max((int)m_CurrentRender - m_TempCubeTexturesLastFrameUsed, 0) <= k_MaxFramesTmpUsage)
                 return;
 
-            m_TempConvertedReflectionProbeTexture?.Release();
-            m_TempConvolvedReflectionProbeTexture?.Release();
+            if (m_TempConvertedReflectionProbeTexture != null)
+                RenderTexture.ReleaseTemporary(m_TempConvertedReflectionProbeTexture);
+            if (m_TempConvolvedReflectionProbeTexture != null)
+                RenderTexture.ReleaseTemporary(m_TempConvolvedReflectionProbeTexture);
             m_TempConvertedReflectionProbeTexture = null;
             m_TempConvolvedReflectionProbeTexture = null;
         }

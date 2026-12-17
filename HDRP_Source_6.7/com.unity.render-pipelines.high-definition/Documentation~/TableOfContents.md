@@ -258,6 +258,7 @@
   * [Deep learning super sampling (DLSS)](deep-learning-super-sampling-in-hdrp.md)
   * [Spatial-Temporal Post-processing](stp/stp-upscaler.md)
     * [Spatial-Temporal Post-processing debug views](stp/stp-debug-views.md)
+  * [Use the upscaler framework in HDRP](upscaler-framework-in-hdrp.md)
   * [Color grading](color-grading.md)
     * [High Dynamic Range (HDR) and tonemapping](HDR-Output.md)
     * [Lookup textures (LUTs)](Authoring-LUTs.md)

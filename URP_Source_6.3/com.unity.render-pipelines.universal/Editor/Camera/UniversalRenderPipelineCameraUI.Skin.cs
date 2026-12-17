@@ -7,7 +7,7 @@ namespace UnityEditor.Rendering.Universal
         public class Styles
         {
             public static GUIContent cameraType = EditorGUIUtility.TrTextContent("Render Type", "Defines if a camera renders directly to a target or overlays on top of another camera’s output. Overlay option is not available when Deferred Render Data is in use.");
-            public static readonly string pixelPerfectInfo = L10n.Tr("Projection settings have been overriden by the Pixel Perfect Camera.");
+            public static readonly string pixelPerfectInfo = L10n.Tr("Projection settings have been overridden by the Pixel Perfect Camera.");
 
             // Stack cameras
             public static GUIContent stackSettingsText = EditorGUIUtility.TrTextContent("Stack", "The list of overlay cameras assigned to this camera.");

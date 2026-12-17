@@ -1,47 +1,47 @@
 {
-    "schema":  "tanshaydar.unity-stock-reference-provenance.v1",
-    "copiedUtc":  "2026-12-09T19:57:30.659969+00:00",
-    "editorVersion":  "6000.7.0f1",
-    "editorRevision":  "ea2b73bb28cf",
-    "revisionEvidence":  "Official unity editors list 6000.7.0f1 changeset ea2b73bb28cf plus installed Editor identity and modules.json",
-    "priorReferenceCommit":  "e2f13607",
-    "sourceKind":  "Installed editor BuiltInPackages, stock contents",
-    "frameworkInjectionsIncluded":  false,
-    "normalization":  "None; exact source bytes",
-    "treeHashRule":  "All files and original bytes, including metadata, licenses, docs, tests and samples; sorted relative path NUL byte-count NUL SHA-256 newline; no normalization.",
-    "packages":  [
-                     {
-                         "package":  "com.unity.render-pipelines.high-definition",
-                         "version":  "17.7.0",
-                         "sourceRoot":  "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.high-definition",
-                         "destinationRoot":  "D:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.high-definition",
-                         "fileCount":  7118,
-                         "bytes":  337755251,
-                         "treeSha256":  "0c442958ad5f0a0233e676ce3c2bc06567d100109f19f1d2858f62218234f105",
-                         "copiedFileCount":  7118,
-                         "allDestinationFilesEqualInstalledStock":  true
-                     },
-                     {
-                         "package":  "com.unity.render-pipelines.core",
-                         "version":  "17.7.0",
-                         "sourceRoot":  "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.core",
-                         "destinationRoot":  "D:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.core",
-                         "fileCount":  3242,
-                         "bytes":  61069327,
-                         "treeSha256":  "f340f037dfa4141f756b0cd3d55cc6905e56ab1db2b9e986d06a6fd790405154",
-                         "copiedFileCount":  3242,
-                         "allDestinationFilesEqualInstalledStock":  true
-                     },
-                     {
-                         "package":  "com.unity.render-pipelines.high-definition-config",
-                         "version":  "17.7.0",
-                         "sourceRoot":  "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.high-definition-config",
-                         "destinationRoot":  "D:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.high-definition-config",
-                         "fileCount":  23,
-                         "bytes":  21582,
-                         "treeSha256":  "540080be7896aa3ac70d7c1ce5a41c8734d2eee7979dcbc59692c31a126e1567",
-                         "copiedFileCount":  23,
-                         "allDestinationFilesEqualInstalledStock":  true
-                     }
-                 ]
+    "schema": "tanshaydar.unity-stock-reference-provenance.v1",
+    "copiedUtc": "2026-12-17T18:16:09.802039+00:00",
+    "editorVersion": "6000.7.1f1",
+    "editorRevision": "d6f3d73be958",
+    "revisionEvidence": "Installed Editor 6000.7.1f1 (d6f3d73be958) Unity.exe ProductVersion and metadata.hub.json",
+    "priorReferenceCommit": "6b969f37",
+    "sourceKind": "Installed editor BuiltInPackages, stock contents",
+    "frameworkInjectionsIncluded": false,
+    "normalization": "None; exact source bytes",
+    "treeHashRule": "All files and original bytes, including metadata, licenses, docs, tests and samples; sorted relative path NUL byte-count NUL SHA-256 newline; no normalization.",
+    "packages": [
+        {
+            "package": "com.unity.render-pipelines.high-definition",
+            "version": "17.7.0",
+            "sourceRoot": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.1f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.high-definition",
+            "destinationRoot": "d:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.high-definition",
+            "fileCount": 7119,
+            "bytes": 337761854,
+            "treeSha256": "3a18b8076c402d4f71ba8f9774b7476eb97cdcd867befbbeab3621f3e77d7ee1",
+            "copiedFileCount": 8,
+            "allDestinationFilesEqualInstalledStock": true
+        },
+        {
+            "package": "com.unity.render-pipelines.core",
+            "version": "17.7.0",
+            "sourceRoot": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.1f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.core",
+            "destinationRoot": "d:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.core",
+            "fileCount": 3264,
+            "bytes": 61096877,
+            "treeSha256": "892e319286d923a7173cbc24fa57ae44ecebcb9b91c62682ea4b9605cbd2ab52",
+            "copiedFileCount": 41,
+            "allDestinationFilesEqualInstalledStock": true
+        },
+        {
+            "package": "com.unity.render-pipelines.high-definition-config",
+            "version": "17.7.0",
+            "sourceRoot": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.1f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.render-pipelines.high-definition-config",
+            "destinationRoot": "d:\\Projects\\PERSONAL\\TanshaydarFramework\\UnityReferences\\HDRP_Source_6.7\\com.unity.render-pipelines.high-definition-config",
+            "fileCount": 23,
+            "bytes": 21582,
+            "treeSha256": "54993fa474be036793fb20586799c769abe6179feb6714d571950ad66251c14c",
+            "copiedFileCount": 0,
+            "allDestinationFilesEqualInstalledStock": true
+        }
+    ]
 }

@@ -1995,52 +1995,19 @@ namespace UnityEngine.Rendering.Universal
 
         #endregion
 
-        static private void ScaleViewport(RasterCommandBuffer cmd, RTHandle sourceTextureHdl, RTHandle dest, UniversalCameraData cameraData, bool isActiveTargetBackBuffer)
-        {
-            RenderTargetIdentifier cameraTarget = BuiltinRenderTextureType.CameraTarget;
-#if ENABLE_VR && ENABLE_XR_MODULE
-            if (cameraData.xr.enabled)
-                cameraTarget = cameraData.xr.renderTarget;
-#endif
-            if (dest.nameID == cameraTarget || cameraData.targetTexture != null)
-            {
-                if (!isActiveTargetBackBuffer)
-                {
-                    // Inside the camera stack the target is the shared intermediate target, which can be scaled with render scale.
-                    // camera.pixelRect is the viewport of the final target in pixels, so it cannot be used for the intermediate target.
-                    // On intermediate target allocation the viewport size is baked into the target size.
-                    // Which means the intermediate target does not have a viewport rect. Its offset is always 0 and its size matches viewport size.
-                    // The overlay cameras inherit the base viewport, so they cannot have a different viewport,
-                    // a necessary limitation since the target covers only the base viewport area.
-                    // The offsetting is finally done by the final output viewport-rect to the final target.
-                    // Note: effectively this is setting a fullscreen viewport for the intermediate target.
-                    var targetWidth = cameraData.cameraTargetDescriptor.width;
-                    var targetHeight = cameraData.cameraTargetDescriptor.height;
-                    var targetViewportInPixels = new Rect(
-                        0,
-                        0,
-                        targetWidth,
-                        targetHeight);
-                    cmd.SetViewport(targetViewportInPixels);
-                }
-                else
-                    cmd.SetViewport(cameraData.pixelRect);
-            }
-        }
-
-        static private void ScaleViewportAndBlit(in RasterGraphContext context, in TextureHandle source, in TextureHandle destination, UniversalCameraData cameraData, Material material, bool isActiveTargetBackBuffer)
+        static private void SetViewportAndBlit(in RasterGraphContext context, in TextureHandle source, in TextureHandle destination, Material material, in Rect viewport)
         {
             Vector4 scaleBias = RenderingUtils.GetFinalBlitScaleBias(in context, in source, in destination);
-            ScaleViewport(context.cmd, source, destination, cameraData, isActiveTargetBackBuffer);
+            context.cmd.SetViewport(viewport);
 
             Blitter.BlitTexture(context.cmd, source, scaleBias, material, 0);
         }
 
-        static private void ScaleViewportAndDrawVisibilityMesh(in RasterGraphContext context, in TextureHandle source, in TextureHandle destination, UniversalCameraData cameraData, Material material, bool isActiveTargetBackBuffer)
+        static private void SetViewportAndDrawVisibilityMesh(in RasterGraphContext context, in TextureHandle source, in TextureHandle destination, UniversalCameraData cameraData, Material material, in Rect viewport)
         {
 #if ENABLE_VR && ENABLE_XR_MODULE
             Vector4 scaleBias = RenderingUtils.GetFinalBlitScaleBias(in context, in source, in destination);
-            ScaleViewport(context.cmd, source, destination, cameraData, isActiveTargetBackBuffer);
+            context.cmd.SetViewport(viewport);
 
             // Set property block for blit shader
             MaterialPropertyBlock xrPropertyBlock = XRSystemUniversal.GetMaterialPropertyBlock();
@@ -2054,13 +2021,12 @@ namespace UnityEngine.Rendering.Universal
         private class PostProcessingFinalSetupPassData
         {
             internal TextureHandle destinationTexture;
+            internal Rect viewport;
             internal TextureHandle sourceTexture;
             internal Material material;
-            internal UniversalCameraData cameraData;
-            internal bool isActiveTargetBackBuffer;
         }
 
-        public void RenderFinalSetup(RenderGraph renderGraph, UniversalCameraData cameraData, in TextureHandle source, in TextureHandle destination, ref FinalBlitSettings settings, bool isActiveTargetBackBuffer)
+        public void RenderFinalSetup(RenderGraph renderGraph, UniversalCameraData cameraData, in TextureHandle source, in TextureHandle destination, ref FinalBlitSettings settings)
         {
             // Scaled FXAA
             using (var builder = renderGraph.AddRasterRenderPass<PostProcessingFinalSetupPassData>("Postprocessing Final Setup Pass", out var passData, ProfilingSampler.Get(URPProfileId.RG_FinalSetup)))
@@ -2087,12 +2053,13 @@ namespace UnityEngine.Rendering.Universal
                     CoreUtils.SetKeyword(material, ShaderKeywordStrings._ENABLE_ALPHA_OUTPUT, settings.isAlphaOutputEnabled);
 
                 passData.destinationTexture = destination;
+                // This is a pass just before the final pass. The viewport must match the intermediate target.
+                var destinationDesc = destination.GetDescriptor(renderGraph);
+                passData.viewport = new Rect(0, 0, destinationDesc.width, destinationDesc.height);
                 builder.SetRenderAttachment(destination, 0, AccessFlags.Write);
                 passData.sourceTexture = source;
                 builder.UseTexture(source, AccessFlags.Read);
-                passData.cameraData = cameraData;
                 passData.material = material;
-                passData.isActiveTargetBackBuffer = isActiveTargetBackBuffer;
 
                 builder.SetRenderFunc(static (PostProcessingFinalSetupPassData data, RasterGraphContext context) =>
                 {
@@ -2100,7 +2067,7 @@ namespace UnityEngine.Rendering.Universal
 
                     PostProcessUtils.SetSourceSize(context.cmd, sourceTextureHdl);
 
-                    ScaleViewportAndBlit(in context, in data.sourceTexture, in data.destinationTexture, data.cameraData, data.material, data.isActiveTargetBackBuffer);
+                    SetViewportAndBlit(in context, in data.sourceTexture, in data.destinationTexture, data.material, data.viewport);
                 });
                 return;
             }
@@ -2397,7 +2364,7 @@ namespace UnityEngine.Rendering.Universal
                 // When FXAA is needed while scaling is active, we must perform it before the scaling takes place.
                 if (isSetupRequired)
                 {
-                    RenderFinalSetup(renderGraph, cameraData, in currentSource, in scalingSetupTarget, ref settings, resourceData.isActiveTargetBackBuffer);
+                    RenderFinalSetup(renderGraph, cameraData, in currentSource, in scalingSetupTarget, ref settings);
                     currentSource = scalingSetupTarget;
 
                     // Indicate that we no longer need to perform FXAA in the final pass since it was already perfomed here.
@@ -2467,7 +2434,7 @@ namespace UnityEngine.Rendering.Universal
             internal bool isHdrGrading;
             internal bool isBackbuffer;
             internal bool enableAlphaOutput;
-            internal bool isActiveTargetBackBuffer;
+            internal Rect viewport;
         }
 
         TextureHandle TryGetCachedUserLutTextureHandle(RenderGraph renderGraph)
@@ -2565,7 +2532,25 @@ namespace UnityEngine.Rendering.Universal
                 passData.toneMappingMode = m_Tonemapping.mode.value;
                 passData.isHdrGrading = hdrGrading;
                 passData.enableAlphaOutput = enableAlphaOutput;
-                passData.isActiveTargetBackBuffer = resourceData.isActiveTargetBackBuffer;
+
+                if (resourceData.isActiveTargetBackBuffer)
+                {
+                    // camera.pixelRect is the final output viewport-rect. It offsets the output into the final target.
+                    passData.viewport = cameraData.pixelRect;
+                }
+                else
+                {
+                    // The intermediate target has no viewport rect, the viewport covers the whole target. Two cases:
+                    // 1. URP internal intermediate color target: the viewport size is baked into the target size on
+                    //    allocation, so its offset is always 0 and its size matches the viewport size. The overlay
+                    //    cameras inherit the base viewport, a necessary limitation since the target covers only the
+                    //    base viewport area.
+                    // 2. Pass custom color target: a pass can swap cameraColor to a custom texture of any size. URP RG
+                    //    uses resourceData to pass the targets between passes, so the size must be read from the
+                    //    render graph texture itself (UUM-145833).
+                    var destinationDesc = destTexture.GetDescriptor(renderGraph);
+                    passData.viewport = new Rect(0, 0, destinationDesc.width, destinationDesc.height);
+                }
 
                 builder.SetRenderFunc(static (UberPostPassData data, RasterGraphContext context) =>
                 {
@@ -2602,10 +2587,10 @@ namespace UnityEngine.Rendering.Universal
                     // Done with Uber, blit it
 #if ENABLE_VR && ENABLE_XR_MODULE
                     if (data.cameraData.xr.enabled && data.cameraData.xr.hasValidVisibleMesh)
-                        ScaleViewportAndDrawVisibilityMesh(in context, in data.sourceTexture, in data.destinationTexture, data.cameraData, material, data.isActiveTargetBackBuffer);
+                        SetViewportAndDrawVisibilityMesh(in context, in data.sourceTexture, in data.destinationTexture, data.cameraData, material, data.viewport);
                     else
 #endif
-                        ScaleViewportAndBlit(in context, in data.sourceTexture, in data.destinationTexture, data.cameraData, material, data.isActiveTargetBackBuffer);
+                        SetViewportAndBlit(in context, in data.sourceTexture, in data.destinationTexture, material, data.viewport);
 
                 });
 

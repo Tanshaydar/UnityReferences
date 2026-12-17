@@ -20,6 +20,11 @@ namespace UnityEngine.Rendering.Tests
             "Unity.RenderPipelines.Core.Editor",
             "Unity.RenderPipelines.Core.Runtime.Shared",
             "Unity.RenderPipelines.Core.Editor.Shared",
+            "Unity.RenderPipelines.Core.Editor.CLI",
+            "Unity.RenderPipelines.GPUDriven.Runtime",
+            "Unity.UnifiedRayTracing.Runtime",
+            "Unity.SurfaceCache.Runtime",
+            "Unity.PathTracing.Runtime",
             "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime",
             "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
             "Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime",
@@ -29,10 +34,16 @@ namespace UnityEngine.Rendering.Tests
         static readonly string[] k_AllowedGrants =
         {
             "UnityEngine.MetalFXModule -> Unity.RenderPipelines.Core.Runtime",
-            "UnityEditor.QuickSearchModule -> Unity.RenderPipelines.Core.Editor.Shared",
+            "UnityEngine.CoreModule -> Unity.RenderPipelines.GPUDriven.Runtime",
+            "UnityEngine.ManagedKernelModule -> Unity.RenderPipelines.GPUDriven.Runtime",
+            "UnityEngine.TerrainModule -> Unity.RenderPipelines.GPUDriven.Runtime",
             "UnityEngine.CoreModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime",
             "UnityEditor.CoreModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime",
+            "UnityEngine.UIElementsModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime",
+            "UnityEngine.WindowingModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime",
             "UnityEditor.CoreModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
+            "UnityEditor.QuickSearchModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
+            "UnityEngine.UIElementsModule -> Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
             "UnityEngine.CoreModule -> Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime",
         };
 

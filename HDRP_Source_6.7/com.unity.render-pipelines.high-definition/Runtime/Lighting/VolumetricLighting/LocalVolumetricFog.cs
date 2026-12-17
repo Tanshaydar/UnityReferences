@@ -404,6 +404,12 @@ namespace UnityEngine.Rendering.HighDefinition
 #endif
         }
 
+        private void OnDestroy()
+        {
+            CoreUtils.Destroy(textureMaterial);
+            textureMaterial = null;
+        }
+
         private void OnValidate()
         {
             parameters.Constrain();
